@@ -19,6 +19,12 @@ impl<T> Clone for GcCow<T> {
 }
 impl<T> Copy for GcCow<T> {}
 
+// Needs a custom impl to break recursion.
+// Since the GC never moves things in memory, this is completely harmless.
+// And even if, we never pin-project from GcCow so a Pin<GcCow<T>> does not mean
+// anything about T being pinned.
+impl<T> Unpin for GcCow<T> {}
+
 impl<T: 'static> GcCompat for GcCow<T> {
     fn points_to(&self, buffer: &mut HashSet<usize>) {
         // We do *not* recurse into the pointee, that is the job of mark-and-sweep!
