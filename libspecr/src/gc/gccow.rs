@@ -20,8 +20,8 @@ impl<T> Clone for GcCow<T> {
 impl<T> Copy for GcCow<T> {}
 
 // Needs a custom impl to break recursion.
-// Since the GC never moves things in memory, this is completely harmless.
-// And even if, we never pin-project from GcCow so a Pin<GcCow<T>> does not mean
+// Since this is effectively a pointer type, it should be unconditionally `Unpin`.
+// Also, we have no way to pin-project from GcCow so a `Pin<GcCow<T>>` does not mean
 // anything about T being pinned.
 impl<T> Unpin for GcCow<T> {}
 
